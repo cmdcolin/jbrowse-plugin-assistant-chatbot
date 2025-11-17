@@ -26,6 +26,8 @@ import {
   ToggleTracksTool,
   ViewsTool,
 } from '../tools'
+import { isWebMCPSupported, WebMCPToolRegistry } from '../webmcp'
+import { createJBrowseWebMCPTools } from '../webmcp/tools'
 
 import { ApiKeyVaultAuthPrompt } from './ApiKeyVault'
 import {
@@ -64,6 +66,7 @@ export const ChatbotWidget = observer(function ({
   const themeOptions = allThemes?.()?.[themeName] ?? defaultThemes.default ?? {}
   themeOptions.cssVariables = true
   const theme = createTheme(themeOptions)
+
   // Setup assistant-ui runtime with LocalLangchainAdapter
   const runtime = unstable_useRemoteThreadListRuntime({
     runtimeHook: function LocalLangchainRuntime() {
@@ -71,6 +74,30 @@ export const ChatbotWidget = observer(function ({
     },
     adapter: browserThreadListAdapter,
   })
+
+  // Register WebMCP tools if supported
+  useEffect(() => {
+    if (!isWebMCPSupported()) {
+      console.info('WebMCP is not supported in this browser. Using legacy adapter only.')
+      return
+    }
+
+    const registry = new WebMCPToolRegistry()
+    const webmcpTools = createJBrowseWebMCPTools({
+      jbrowse,
+      views,
+      assemblyManager,
+      textSearchManager,
+    })
+
+    registry.register(webmcpTools)
+    console.info(`Registered ${webmcpTools.length} tools with WebMCP`)
+
+    return () => {
+      registry.unregisterAll()
+      console.info('Unregistered all WebMCP tools')
+    }
+  }, [jbrowse, views, assemblyManager, textSearchManager])
   // Setup tools
   const tools = {
     apiKeyVault: ApiKeyVaultTool({
