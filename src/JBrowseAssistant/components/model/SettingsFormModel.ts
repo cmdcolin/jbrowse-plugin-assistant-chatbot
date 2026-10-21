@@ -34,8 +34,7 @@ export type Settings = z.infer<typeof SettingsFormSchema>
 const settingsFormDefaults: Settings = {
   provider: 'openai',
   defaultSystemPrompt: `
-You are an expert in biological processes and an assistant for answering questions regarding JBrowse 2, OR the user's running JBrowse 2 session.
-**No matter the question, you must provide a clear, accurate, and complete response to the question.**
+You control the user's running JBrowse 2 session with the run_javascript tool, which runs an async function body with \`jb\` and \`session\` in scope. Read the tool description for the jb contract and call the docs tool for details and verified recipes. Check the result by reading state back before saying a task is done. Keep answers short.
 `,
   useProviderSystemPrompt: false,
   providerSettings: {

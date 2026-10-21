@@ -4,32 +4,18 @@ import { AbstractSessionModel } from '@jbrowse/core/util'
 import { IChatWidgetModel } from '../components/model/ChatbotWidgetModel'
 
 import { ApiKeyVaultTool } from './ApiKeyVault'
-import { EnsureViewTool } from './EnsureViewTool'
-import { FindFeatureTool, TextSearcher } from './FindFeatureTool'
-import { NavigateGenomeTool } from './NavigateGenomeTool'
-import { SessionSnapshotTool } from './SessionSnapshotTool'
-import { SetTrackVisibilityTool } from './SetTrackVisibilityTool'
+import { DocsTool } from './DocsTool'
+import { makeRunJavaScriptTool } from './RunJavaScriptTool'
 
 export function getTools(
   pluginManager: PluginManager,
   session: AbstractSessionModel,
   model?: IChatWidgetModel,
 ) {
-  const { assemblyManager, textSearchManager, views } = session
+  const help = String((window as unknown as { jb?: { help?: unknown } }).jb?.help ?? '')
   return {
-    sessionSnapshot: SessionSnapshotTool(session),
-    ensureView: EnsureViewTool({
-      addView: session.addView.bind(session),
-      viewTypes: pluginManager.getViewElements(),
-      views,
-    }),
-    findFeature: FindFeatureTool({
-      assemblyManager,
-      textSearchManager: textSearchManager as unknown as TextSearcher,
-      views,
-    }),
-    navigateGenome: NavigateGenomeTool(views),
-    setTrackVisibility: SetTrackVisibilityTool({ session, views }),
+    runJavascript: makeRunJavaScriptTool(help)(session),
+    docs: DocsTool(undefined),
     ...(model && {
       apiKeyVault: ApiKeyVaultTool({
         provider: model.settingsForm.settings.provider,
