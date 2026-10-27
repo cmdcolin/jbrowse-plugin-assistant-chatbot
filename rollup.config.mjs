@@ -57,7 +57,22 @@ configs.forEach(config => {
   }
   config.output.forEach(output => {
     if (output.format === 'umd') {
-      output.name = `JBrowsePlugin${packageJSON['jbrowse-plugin'].name}`
+      const { name } = packageJSON['jbrowse-plugin']
+      output.name = `JBrowsePlugin${name}`
+      // JBrowse loads every plugin into its RPC workers too, and the chat UI's
+      // dependencies read `document` at module scope, which throws there and
+      // fails the worker's boot. The plugin adds nothing a worker uses, so a
+      // worker gets an empty plugin of the same name.
+      output.banner = `if (typeof document === 'undefined') {
+  self.${output.name} = {
+    default: class extends JBrowseExports['@jbrowse/core/Plugin'] {
+      name = '${name}'
+      install() {}
+      configure() {}
+    },
+  }
+} else {`
+      output.footer = '}'
     }
   })
   config.plugins.push(
