@@ -5,7 +5,7 @@ import { IChatWidgetModel } from '../components/model/ChatbotWidgetModel'
 
 import { ApiKeyVaultTool } from './ApiKeyVault'
 import { EnsureViewTool } from './EnsureViewTool'
-import { FindFeatureTool } from './FindFeatureTool'
+import { FindFeatureTool, TextSearcher } from './FindFeatureTool'
 import { NavigateGenomeTool } from './NavigateGenomeTool'
 import { SessionSnapshotTool } from './SessionSnapshotTool'
 import { SetTrackVisibilityTool } from './SetTrackVisibilityTool'
@@ -25,7 +25,7 @@ export function getTools(
     }),
     findFeature: FindFeatureTool({
       assemblyManager,
-      textSearchManager,
+      textSearchManager: textSearchManager as unknown as TextSearcher,
       views,
     }),
     navigateGenome: NavigateGenomeTool(views),
