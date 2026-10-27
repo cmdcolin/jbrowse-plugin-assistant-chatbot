@@ -17,6 +17,7 @@ import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 import { LocalLangchainAdapter } from '../LocalLangchainAdapter'
+import { describeSession } from '../sessionContext'
 import { getTools } from '../tools'
 
 import { ApiKeyVaultAuthPrompt } from './ApiKeyVault'
@@ -72,7 +73,9 @@ export const ChatbotWidget = observer(function ({
           ? (providerSettings?.systemPrompt ?? defaultSystemPrompt)
           : defaultSystemPrompt
         return {
-          system: systemPrompt,
+          system: [systemPrompt, describeSession(session)]
+            .filter(Boolean)
+            .join('\n\n'),
           tools: Object.fromEntries(
             Object.entries(tools).map(([k, v]) => [k, v.tool]),
           ),
