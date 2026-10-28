@@ -46,6 +46,10 @@ const ignoreWarningPrefixes = [
 ]
 
 configs.forEach(config => {
+  // Babel must skip node_modules, which the build excludes by path. Through a
+  // symlinked node_modules the real paths miss that pattern, Babel rewrites
+  // micromark, and tree shaking then drops its list and emphasis constructs.
+  config.preserveSymlinks = true
   config.onwarn = (warning, warn) => {
     if (
       ignoreWarningCodes.includes(warning.code) ||
