@@ -3,25 +3,49 @@
 import '@assistant-ui/react-markdown/styles/dot.css'
 
 import {
+  TextMessagePartProvider,
+  useMessagePartText,
+} from '@assistant-ui/react'
+import {
   type CodeHeaderProps,
   MarkdownTextPrimitive,
   unstable_memoizeMarkdownComponents as memoizeMarkdownComponents,
   useIsMarkdownCodeBlock,
 } from '@assistant-ui/react-markdown'
 import { CheckIcon, CopyIcon } from 'lucide-react'
-import React, { type FC, memo, useState } from 'react'
+import React, { type FC, type ReactNode, memo, useMemo, useState } from 'react'
 import remarkGfm from 'remark-gfm'
 
+import { splitMarkdownBlocks } from '@/components/assistant-ui/splitMarkdownBlocks'
 import { TooltipIconButton } from '@/components/assistant-ui/tooltip-icon-button'
 import { cn } from '@/lib/utils'
 
-const MarkdownTextImpl = () => {
+const remarkPlugins = [remarkGfm]
+
+const Unwrapped = ({ children }: { children?: ReactNode }) => <>{children}</>
+
+const MarkdownBlock = memo(function MarkdownBlock({ text }: { text: string }) {
   return (
-    <MarkdownTextPrimitive
-      remarkPlugins={[remarkGfm]}
-      className="aui-md"
-      components={defaultComponents}
-    />
+    <TextMessagePartProvider text={text}>
+      <MarkdownTextPrimitive
+        remarkPlugins={remarkPlugins}
+        components={defaultComponents}
+        containerComponent={Unwrapped}
+        smooth={false}
+      />
+    </TextMessagePartProvider>
+  )
+})
+
+const MarkdownTextImpl = () => {
+  const { text, status } = useMessagePartText()
+  const blocks = useMemo(() => splitMarkdownBlocks(text), [text])
+  return (
+    <div className="aui-md" data-status={status.type}>
+      {blocks.map((block, i) => (
+        <MarkdownBlock key={i} text={block} />
+      ))}
+    </div>
   )
 }
 
